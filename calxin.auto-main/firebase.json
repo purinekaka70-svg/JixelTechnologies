@@ -1,0 +1,21 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "node_modules/**",
+      ".env",
+      "db/**",
+      "package-lock.json",
+      "package.json",
+      "server.js",
+      "seed-data.cjs",
+      "local-store.cjs"
+    ]
+  }
+}

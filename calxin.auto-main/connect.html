@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Jixels Connect - Branch Management</title>
+    <meta name="description" content="Jixels Connect: County branch access, internal communication, sales tracking, and phone inventory on Firebase.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="connect.css">
+
+    <script src="firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
+    <script src="connect.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <button class="icon-btn" id="hamburgerBtn" type="button" title="Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="brand">
+            <div class="brand-mark">JT</div>
+            <div class="brand-text">
+                <strong>Jixels Connect</strong>
+                <span>Head Office: Butere, Kakamega County</span>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <a class="top-link" href="home.html">Website</a>
+            <a class="top-link" href="branches.html">Branches</a>
+            <a class="top-link" href="chat.html">Live Chat</a>
+        </div>
+    </header>
+
+    <aside class="drawer" id="drawer">
+        <div class="drawer-head">
+            <strong>Menu</strong>
+            <button class="icon-btn" id="drawerCloseBtn" type="button" aria-label="Close menu">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <nav class="drawer-nav">
+            <a href="home.html"><i class="fas fa-home"></i> Home</a>
+            <a href="about.html"><i class="fas fa-info-circle"></i> About</a>
+            <a href="branches.html"><i class="fas fa-map-location-dot"></i> Branches</a>
+            <a class="active" href="connect.html"><i class="fas fa-users-gear"></i> Jixels Connect</a>
+            <a href="contact.html"><i class="fas fa-envelope"></i> Contact</a>
+            <a href="cart.html"><i class="fas fa-clipboard-list"></i> Request List</a>
+        </nav>
+        <div class="drawer-note">
+            <p><strong>Admin access</strong> is controlled by a Firestore document under <code>admins/&lt;uid&gt;</code>.</p>
+        </div>
+    </aside>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h1>Sign in</h1>
+                <p class="subtitle">Branch accounts are organized by county. Director / General Manager can see everything (admin access required).</p>
+
+                <div class="auth-tabs">
+                    <button class="tab-btn active" type="button" data-tab="login">Login</button>
+                    <button class="tab-btn" type="button" data-tab="register">Register</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form active">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" required placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" required placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label>Position</label>
+                        <select id="registerCredential" required>
+                            <option value="">Select your position</option>
+                            <option value="Director">Director</option>
+                            <option value="General Manager">General Manager</option>
+                            <option value="Head Office Senior Managers">Head Office Senior Managers</option>
+                            <option value="Head Office Team Leaders">Head Office Team Leaders</option>
+                            <option value="Branch Managers">Branch Managers</option>
+                            <option value="Branch Team Leaders">Branch Team Leaders</option>
+                            <option value="Sales Agents (all levels)">Sales Agents (all levels)</option>
+                            <option value="Support Staff">Support Staff</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="registerEmail" required placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label>Branch (County)</label>
+                        <select id="registerBranch" required>
+                            <option value="">Select a branch</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="registerPassword" required placeholder="Create a password">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="registerConfirm" required placeholder="Confirm password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </form>
+
+                <div id="authMessage" class="message"></div>
+                <div id="firebaseMessage" class="message show error" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="mainScreen" class="screen">
+        <div class="app-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="header-title">
+                        <h2>Branches</h2>
+                        <button class="btn-icon-small" id="refreshBranchesBtn" type="button" title="Refresh">⟳</button>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="branchSearch" placeholder="Search branches..." class="search-input">
+                </div>
+                <div class="branch-list" id="branchList"></div>
+
+                <div class="sidebar-footer">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar"></div>
+                        <div class="user-details">
+                            <p class="user-name" id="userName"></p>
+                            <p class="user-branch" id="userBranch"></p>
+                        </div>
+                    </div>
+                    <button class="btn-icon" id="logoutBtn" type="button" title="Logout">
+                        <span></span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div class="view-header">
+                    <div class="header-left">
+                        <h2 id="branchName">Select a Branch</h2>
+                        <span class="member-count" id="memberCount"></span>
+                    </div>
+                    <div class="header-search">
+                        <input type="text" id="messageSearch" placeholder="Search..." class="search-input">
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn-icon" id="messagesBtn" type="button" title="Messages">💬</button>
+                        <button class="btn-icon" id="salesBtn" type="button" title="Sales">📈</button>
+                        <button class="btn-icon" id="phonesBtn" type="button" title="Phones">📱</button>
+                        <button class="btn-icon" id="membersBtn" type="button" title="Members">👥</button>
+                        <button class="btn-icon" id="settingsBtn" type="button" title="Settings">⚙️</button>
+                    </div>
+                </div>
+
+                <!-- Messages View -->
+                <div id="messagesView" class="view active">
+                    <div class="messages-container" id="messagesContainer">
+                        <div class="empty-state">
+                            <p>Select a branch to view messages</p>
+                        </div>
+                    </div>
+
+                    <div class="message-input-area">
+                        <textarea id="messageInput" placeholder="Type your message..." rows="3"></textarea>
+                        <button class="btn btn-primary" id="sendBtn" type="button">Send</button>
+                    </div>
+                </div>
+
+                <!-- Sales View -->
+                <div id="salesView" class="view">
+                    <div class="sales-toolbar">
+                        <div class="badge" id="salesTotals">KES 0</div>
+                        <button class="btn btn-primary" id="addSaleBtn" type="button">➕ Add Sale</button>
+                    </div>
+                    <div class="messages-container" id="salesContainer">
+                        <div class="empty-state">
+                            <p>No sales recorded yet.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phones View -->
+                <div id="phonesView" class="view">
+                    <div class="sales-toolbar">
+                        <div class="badge" id="phonesTotals">0 items</div>
+                        <button class="btn btn-primary" id="addPhoneBtn" type="button">➕ Add Phone</button>
+                    </div>
+                    <div class="phones-container" id="phonesContainer">
+                        <div class="empty-state">
+                            <p>No phones added yet</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Users Panel -->
+            <aside class="users-panel">
+                <div class="panel-header">
+                    <h3>Members</h3>
+                </div>
+                <div class="users-list" id="usersList"></div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="membersModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Branch Members</h2>
+                <button class="close-btn" type="button">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="members-list" id="branchMembersList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="close-btn" type="button">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-card">
+                    <h3>Your Account</h3>
+                    <p class="muted">If you are the Director / General Manager, ask an admin to grant access or create <code>admins/&lt;yourUid&gt;</code> in Firestore.</p>
+                    <div class="kv">
+                        <span>UID</span>
+                        <code id="myUid">—</code>
+                    </div>
+                    <div class="kv">
+                        <span>Admin</span>
+                        <strong id="myAdminStatus">—</strong>
+                    </div>
+                    <button class="btn btn-primary" id="openAdminBtn" type="button" style="display:none;">Open Admin Panel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Admin Panel</h2>
+                <button class="close-btn" type="button">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="admin-tabs">
+                    <button class="admin-tab active" type="button" data-tab="users">Users</button>
+                </div>
+
+                <div id="usersTab" class="admin-section active">
+                    <div class="county-tools" style="margin-bottom: 12px;">
+                        <input id="userSearch" type="text" placeholder="Search users...">
+                        <span class="muted" id="userCount"></span>
+                    </div>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Branch</th>
+                                <th>Role</th>
+                                <th>Admin</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addSaleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Sale</h2>
+                <button class="close-btn" type="button">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addSaleForm">
+                    <div class="form-group">
+                        <label>Item / Service</label>
+                        <input type="text" id="saleTitle" required placeholder="e.g., Repair, Setup, Device sale">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="saleQty" required min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (KES)</label>
+                        <input type="number" id="saleAmount" required min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Notes (optional)</label>
+                        <textarea id="saleNotes" rows="3" placeholder="Any extra info..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Sale</button>
+                </form>
+                <div id="saleMessage" class="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addPhoneModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Phone</h2>
+                <button class="close-btn" type="button">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addPhoneForm">
+                    <div class="form-group">
+                        <label>Photo (optional)</label>
+                        <input type="file" id="phoneImage" accept="image/*">
+                        <div class="muted" style="font-size: 0.9rem; line-height: 1.5;">Uploads to Firebase Storage and links to this phone record.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Brand</label>
+                        <input type="text" id="phoneBrand" required placeholder="e.g., Samsung">
+                    </div>
+                    <div class="form-group">
+                        <label>Model</label>
+                        <input type="text" id="phoneModel" required placeholder="e.g., Galaxy A14">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="phoneQuantity" required min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Price (KES)</label>
+                        <input type="number" id="phonePrice" required min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Condition</label>
+                        <select id="phoneCondition">
+                            <option value="New">New</option>
+                            <option value="Refurbished">Refurbished</option>
+                            <option value="Used">Used</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Description (Optional)</label>
+                        <textarea id="phoneDescription" rows="3" placeholder="Additional details..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Phone</button>
+                </form>
+                <div id="phoneMessage" class="message"></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

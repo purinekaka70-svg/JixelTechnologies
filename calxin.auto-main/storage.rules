@@ -1,0 +1,29 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    function myBranchId() {
+      return signedIn()
+        ? firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.branchId
+        : "";
+    }
+
+    function inMyBranch(branchId) {
+      return signedIn() && myBranchId() == branchId;
+    }
+
+    match /phone-images/{branchId}/{fileName} {
+      allow read: if signedIn();
+      allow write: if signedIn() && (isAdmin() || inMyBranch(branchId));
+    }
+  }
+}
+

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branches - Jixels Technologies Limited</title>
+    <meta name="description" content="Jixels Technologies Limited branch network across all 47 counties of Kenya, plus Head Office structure and reporting lines.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="project.css">
+    <style>
+        .branches-hero {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 26px 20px;
+        }
+
+        .branches-hero-card {
+            border-radius: 28px;
+            padding: 26px;
+            background: linear-gradient(135deg, #10334b 0%, #0d6ba8 100%);
+            color: #fff;
+            box-shadow: 0 16px 40px rgba(7, 27, 43, 0.16);
+            display: grid;
+            gap: 10px;
+        }
+
+        .branches-hero-card p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.86);
+            line-height: 1.7;
+        }
+
+        .branches-shell {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+            display: grid;
+            gap: 16px;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: 18px;
+            border: 1px solid rgba(14, 41, 61, 0.08);
+            box-shadow: 0 18px 40px rgba(13, 32, 48, 0.06);
+            padding: 18px;
+        }
+
+        .panel h2 {
+            margin: 0 0 10px;
+            font-size: 1.2rem;
+            color: #0d2940;
+        }
+
+        .panel p {
+            margin: 0 0 12px;
+            color: #4f5d67;
+            line-height: 1.7;
+        }
+
+        .tree {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .tree li {
+            border: 1px solid rgba(13, 41, 64, 0.12);
+            border-radius: 14px;
+            padding: 12px 14px;
+            background: linear-gradient(180deg, rgba(13, 107, 168, 0.06), rgba(255, 255, 255, 1));
+        }
+
+        .tree strong {
+            display: block;
+            color: #0d2940;
+            margin-bottom: 2px;
+        }
+
+        .tree span {
+            color: #56656f;
+            line-height: 1.6;
+        }
+
+        .county-tools {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .county-tools input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(13, 41, 64, 0.18);
+            outline: none;
+        }
+
+        .county-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .county-card {
+            border: 1px solid rgba(13, 41, 64, 0.12);
+            border-radius: 14px;
+            padding: 12px 14px;
+            background: #ffffff;
+        }
+
+        .county-card strong {
+            display: block;
+            color: #0d2940;
+        }
+
+        .county-card span {
+            display: block;
+            color: #5a6572;
+            margin-top: 2px;
+            font-size: 0.92rem;
+        }
+
+        .muted {
+            color: #5a6572;
+        }
+    </style>
+    <script src="customer-session.js" defer></script>
+    <script src="cart-icon.js" defer></script>
+    <script src="branches.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <div class="hamburger" onclick="toggleMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <h1>Jixels Technologies Limited</h1>
+        </div>
+
+        <div class="header-right">
+            <nav class="header-nav">
+                <ul>
+                    <li><a href="home.html" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="about.html" class="nav-link"><i class="fas fa-info-circle"></i> About</a></li>
+                    <li><a href="branches.html" class="nav-link active"><i class="fas fa-map-location-dot"></i> Branches</a></li>
+                    <li><a href="contact.html" class="nav-link"><i class="fas fa-envelope"></i> Contact</a></li>
+                    <li><a href="chat.html" class="nav-link"><i class="fas fa-comments"></i> Live Chat</a></li>
+                    <li><a href="login.html" class="nav-link" data-auth-link="account"><i class="fas fa-user"></i> Sign In</a></li>
+                </ul>
+            </nav>
+            <a href="cart.html" class="cart-icon store-cart-link" data-cart-link>
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count" data-cart-count class="is-empty">0</span>
+            </a>
+        </div>
+    </header>
+
+    <aside class="side-menu" id="sideMenu">
+        <h3><i class="fas fa-bars"></i> Menu</h3>
+        <ul class="nav-menu">
+            <li><a href="home.html"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="about.html"><i class="fas fa-info-circle"></i> About</a></li>
+            <li><a href="branches.html"><i class="fas fa-map-location-dot"></i> Branches</a></li>
+            <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+            <li><a href="chat.html"><i class="fas fa-comments"></i> Live Chat</a></li>
+            <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Request List</a></li>
+            <li><a href="login.html" data-auth-link="account"><i class="fas fa-user"></i> Sign In</a></li>
+        </ul>
+        <hr>
+        <h4>Head Office</h4>
+        <p class="muted" style="margin: 0; line-height: 1.7;">Butere, Kakamega County</p>
+        <p class="muted" style="margin: 10px 0 0; line-height: 1.7;">Jixels Technologies Limited — Innovating Kenya, One County at a Time.</p>
+    </aside>
+
+    <section class="branches-hero">
+        <div class="branches-hero-card">
+            <p style="letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.78rem; color: #f3cd7e;">Nationwide Branch Network</p>
+            <h2 style="margin: 0; font-size: clamp(1.6rem, 3.6vw, 2.5rem);">Branches across all 47 counties of Kenya</h2>
+            <p>Head Office: Butere, Kakamega County. Explore our branch network across Kenya.</p>
+        </div>
+    </section>
+
+    <main class="branches-shell">
+        <section class="panel" aria-label="Counties">
+            <h2>Complete List of 47 Counties</h2>
+            <p>Use the search box to filter counties.</p>
+            <div class="county-tools">
+                <input id="countySearch" type="text" placeholder="Search county...">
+                <span class="muted" id="countyCount"></span>
+            </div>
+            <div class="county-grid" id="countyGrid"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About Us</h4>
+                <p>Jixels Technologies Limited supports Kenya through structured leadership and county branches.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="home.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="branches.html">Branches</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact Info</h4>
+                <p>Email: calxinkenya147@gmail.com</p>
+                <p>Phone: 0706 931802</p>
+                <p>Head Office: Butere, Kakamega County</p>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <p>WhatsApp: 0706 931802</p>
+                <p>Live chat is available after sign in.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Jixels Technologies Limited. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

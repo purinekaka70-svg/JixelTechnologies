@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function userDoc() {
+      return signedIn()
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data
+        : {};
+    }
+
+    function myBranchId() {
+      return userDoc().branchId;
+    }
+
+    function inMyBranch(branchId) {
+      return signedIn() && myBranchId() == branchId;
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && (isAdmin() || request.auth.uid == uid);
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (isAdmin() || request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn()
+        && (
+          isAdmin()
+          || (
+            request.auth.uid == uid
+            && request.resource.data.branchId == resource.data.branchId
+            && request.resource.data.credential == resource.data.credential
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /branches/{branchId} {
+      allow read: if signedIn() && (isAdmin() || inMyBranch(branchId));
+      allow create, update: if signedIn() && (isAdmin() || inMyBranch(branchId));
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow read: if signedIn() && (isAdmin() || inMyBranch(branchId));
+        allow create: if signedIn() && (isAdmin() || inMyBranch(branchId));
+        allow update, delete: if signedIn()
+          && (
+            isAdmin()
+            || (
+              inMyBranch(branchId)
+              && resource.data.senderId == request.auth.uid
+            )
+          );
+      }
+
+      match /phones/{phoneId} {
+        allow read: if signedIn() && (isAdmin() || inMyBranch(branchId));
+        allow create, update, delete: if signedIn() && (isAdmin() || inMyBranch(branchId));
+      }
+
+      match /sales/{saleId} {
+        allow read: if signedIn() && (isAdmin() || inMyBranch(branchId));
+        allow create, update, delete: if signedIn() && (isAdmin() || inMyBranch(branchId));
+      }
+    }
+
+    match /dms/{threadId} {
+      allow read: if signedIn() && (isAdmin() || request.auth.uid in resource.data.members);
+      allow create: if signedIn();
+      allow update: if signedIn() && (isAdmin() || request.auth.uid in resource.data.members);
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow read: if signedIn() && (isAdmin() || request.auth.uid in get(/databases/$(database)/documents/dms/$(threadId)).data.members);
+        allow create: if signedIn() && (isAdmin() || request.auth.uid in get(/databases/$(database)/documents/dms/$(threadId)).data.members);
+        allow update, delete: if signedIn()
+          && (
+            isAdmin()
+            || resource.data.senderId == request.auth.uid
+          );
+      }
+    }
+  }
+}
+
